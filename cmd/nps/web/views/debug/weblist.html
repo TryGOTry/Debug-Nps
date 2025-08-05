@@ -1,0 +1,275 @@
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>[Debug]目标开启站点列表[{{.ClientId}}]</h5>
+                    <p></p>
+                    <a>检测端口:{{.c.Port}}</a>
+                    <a>任务状态:{{.Taskstuts}}</a>
+                    <p></p>
+                    <p>UserAgent:<code>{{.c.Ua}}</code></p>
+                    <p>备注:{{.c.Remake}}</p>
+                    <p>上次获取时间:{{.Rettime}}</p>
+                    <div class="ibox-tools">
+                        <a class="collapse-link">
+                            <i class="fa fa-chevron-up"></i>
+                        </a>
+                        <a class="close-link">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="content">
+                    <div id="hiddenLabel" style="display: none;">{{.Debuginfo}}</div>
+                    <div id="hiddenLabelid" style="display: none;">{{.ClientId}}</div>
+                    {{if eq true .isAdmin}}
+                    <p></p>
+                    <div class="table-responsive">
+
+                        <div id="toolbar">
+                            <!--                            <a onclick="submitform('stop', {{.web_base_url}}/client/changestatus', {\'id\':' + row.Id + ', \'status\': 0})" class="btn btn-outline btn-warning"><i class="fa fa-pause"></i></a>-->
+                            <a href="#" class="btn btn-primary dim"
+                               onclick="performAjaxRequest('{{.web_base_url}}/debug/addlisttask?client_id={{.ClientId}}','','0')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd"
+                                          d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"></path>
+                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"></path>
+                                </svg>
+                                <span>获取</span>
+                            </a>
+
+                            <a href="{{.web_base_url}}/debug/weblist?client_id={{.ClientId}}" class="btn btn-info">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd"
+                                          d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"></path>
+                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"></path>
+                                </svg>
+                                <span>刷新</span></a>
+                        </div>
+                        <table id="taskList_table" class="table-striped table-hover"
+                               data-mobile-responsive="true"></table>
+                    </div>
+                </div>
+
+
+                {{end}}
+                <div class="ibox-content">
+                    <table class="table table-bordered">
+                        <thead class="thead-dark">
+                        <tr>
+                            <th scope="col">标题</th>
+                            <th scope="col">网址</th>
+                            <th scope="col">Cookie</th>
+                            <th scope="col">Local</th>
+                            <th scope="col">操作</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        {{range $index, $info := .c.WebList}}
+                        <tr>
+                            <td>{{$info.Title}}</td>
+                            <td class="overflow-auto">{{$info.Url}}</td>
+                            <td>
+                                {{if $info.Cookie}}
+                                <span class="badge badge-success">有</span>
+                                {{else}}
+                                <span class="badge badge-dark">无</span>
+                                {{end}}
+                            </td>
+                            <td>
+                                {{if $info.Local}}
+                                <span class="badge badge-success">有</span>
+                                {{else}}
+                                <span class="badge badge-dark">无</span>
+                                {{end}}
+                            </td>
+                            <td>
+                                <a>
+                                    <button type="button" class="btn btn-light" data-toggle="modal"
+                                            data-target="#exampleModal{{$index}}">操作
+                                    </button>
+                                </a>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="exampleModal{{$index}}" tabindex="-1"
+                             aria-labelledby="exampleModalLabel{{$index}}" aria-hidden="false">
+                            <div class="modal-dialog modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="exampleModalLabel">Debug操作【{{$info.Title}}】</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="btn-group" role="group" aria-label="Basic example">
+                                            <a href="#" class="btn btn-primary dim"
+                                               onclick="performAjaxRequest('/debug/adddebugtask','{{.WebSocketUrl}}','1')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                     fill="currentColor" class="bi bi-arrow-clockwise"
+                                                     viewBox="0 0 16 16">
+                                                    <path fill-rule="evenodd"
+                                                          d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"></path>
+                                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"></path>
+                                                </svg>
+                                                <span>获取Cookie</span>
+                                            </a>
+
+                                            <!--                                            <button type="button" class="btn btn-secondary">获取Cookie</button>-->
+                                            <a href="#" class="btn btn-primary dim"
+                                               onclick="performAjaxRequest('/debug/adddebugtask','{{.WebSocketUrl}}','2')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                     fill="currentColor" class="bi bi-arrow-clockwise"
+                                                     viewBox="0 0 16 16">
+                                                    <path fill-rule="evenodd"
+                                                          d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"></path>
+                                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"></path>
+                                                </svg>
+                                                <span>获取LocalStorage</span>
+                                            </a>
+                                            <a href="#" class="btn btn-primary dim"
+                                               onclick="performAjaxRequest('/debug/adddebugtask','{{.WebSocketUrl}}','3')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                     fill="currentColor" class="bi bi-arrow-clockwise"
+                                                     viewBox="0 0 16 16">
+                                                    <path fill-rule="evenodd"
+                                                          d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"></path>
+                                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"></path>
+                                                </svg>
+                                                <span>获取SessionStorage</span>
+                                            </a>
+                                        </div>
+                                        <h2>Cookie:{{.CookieTime}}</h2>
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="overflow-auto"><p class="text-justify"><code
+                                                        id="cookieText">{{.Cookie}}</code></p></div>
+                                            </div>
+                                            <button onclick="textCopy('{{.Cookie}}')" class="btn btn-light">复制Cookie
+                                            </button>
+                                        </div>
+                                        <hr>
+                                        <h2>Local:{{.LocalTime}}</h2>
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="overflow-auto"><p class="text-justify">
+                                                    <code>{{.Local}}</code></p></div>
+                                            </div>
+                                            <button onclick="textCopy('{{.Local}}')" class="btn btn-light">复制Local
+                                            </button>
+                                        </div>
+                                        <hr>
+                                        <h2>Session:{{.SessionTime}}</h2>
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="overflow-auto"><p class="text-justify">
+                                                    <code>{{.Session}}</code></p></div>
+                                            </div>
+                                            <button onclick="textCopy('{{.Session}}')" class="btn btn-light">复制Session
+                                            </button>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-primary" id="refreshButton">刷新</button>
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {{end}}
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    window.onload = function () {
+        // 获取隐藏标签的内容
+        var hiddenLabel = document.getElementById("hiddenLabel");
+        var content = hiddenLabel.textContent || hiddenLabel.innerText;
+        if (content != "") {
+            alert(content);
+        }
+        // 弹出内容
+
+    };
+
+
+    function performAjaxRequest(url, weburl, task) {
+        var hiddenLabel = document.getElementById("hiddenLabelid");
+        var id = hiddenLabel.textContent || hiddenLabel.innerText;
+        if (id != "") {
+            var jsonData = {
+                client_id: id,
+                weburl: weburl,
+                task: task,
+            };
+            $.ajax({
+                url: url,
+                type: 'POST',
+                // contentType: 'application/json', // 设置请求头为 JSON
+                dataType: 'json',
+                data: jsonData, // 将 JSON 数据转换为字符串
+                success: function (response) {
+                    // 处理 JSON 响应
+                    alert(JSON.stringify(response.msg));
+                },
+                error: function (error) {
+                    // 处理错误
+                    console.error('Ajax request failed:', error);
+                }
+            });
+        } else {
+            alert("目标未开启Debug.")
+        }
+    }
+    document.getElementById("refreshButton").addEventListener("click", function() {
+        // 使用 location.reload() 方法刷新当前页面
+        location.reload();
+    });
+    function textCopy(t) {
+        // 如果当前浏览器版本不兼容navigator.clipboard
+        if (!navigator.clipboard) {
+            var ele = document.createElement("input");
+            ele.value = t;
+            document.body.appendChild(ele);
+            ele.select();
+            document.execCommand("copy");
+            document.body.removeChild(ele);
+            if (document.execCommand("copy")) {
+                //console.log("复制成功！");
+                alert("复制成功!");
+            } else {
+                alert("复制失败!");
+                //console.log("复制失败！");
+            }
+        } else {
+            navigator.clipboard.writeText(t).then(function () {
+                //console.log("复制成功！");
+                alert("复制成功!");
+            }).catch(function () {
+                // console.log("复制失败！");
+                alert("复制失败!");
+            })
+        }
+    }
+
+</script>
+<style>
+    .modal-body {
+        max-height: 300px; /* 根据需要设置最大高度 */
+        overflow-y: auto;
+    }
+</style>

